@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pengelola Keuangan</title>
+<style>
+:root{--bg:#eef4ff;--card:#fff;--tx:#0f2547;--mut:#5b6f93;--pri:#1d4ed8;--pri2:#3b82f6;--line:#dbe6fb;--ok:#0e9f6e;--bad:#e0443e;--chip:#e3edff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1730;--card:#112447;--tx:#e6eeff;--mut:#93a8cf;--pri:#4f8cff;--pri2:#2563eb;--line:#1f3763;--ok:#34d399;--bad:#f87171;--chip:#1a3260}}
+:root[data-theme="dark"]{--bg:#0a1730;--card:#112447;--tx:#e6eeff;--mut:#93a8cf;--pri:#4f8cff;--pri2:#2563eb;--line:#1f3763;--ok:#34d399;--bad:#f87171;--chip:#1a3260}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+header{background:linear-gradient(135deg,#1e40af,#3b82f6);color:#fff;padding:28px 20px 70px}
+.wrap{max-width:1050px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{margin:0;font-size:1.6rem}header p{margin:4px 0 0;opacity:.85}
+main{margin-top:-50px;padding-bottom:40px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 4px 14px rgba(29,78,216,.08)}
+.card h2{margin:0 0 12px;font-size:1.05rem;color:var(--pri)}
+.stat small{color:var(--mut)}.stat b{display:block;font-size:1.6rem;margin-top:2px}
+.stat.main{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border:0}.stat.main small{color:#dbe8ff}
+.in{color:var(--ok)}.out{color:var(--bad)}
+section{margin-top:14px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
+label{font-size:.78rem;color:var(--mut);display:block;margin-bottom:3px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+button{background:var(--pri2);color:#fff;border:0;padding:10px 14px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+button:hover{background:var(--pri)}
+button.x{background:transparent;color:var(--bad);padding:2px 8px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:.78rem;text-transform:uppercase}
+td.r,th.r{text-align:right}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;font-size:.78rem}
+.bar{margin:8px 0}.bar div.t{display:flex;justify-content:space-between;font-size:.85rem}
+.bar div.b{height:9px;background:var(--chip);border-radius:9px;overflow:hidden;margin-top:3px}
+.bar div.b i{display:block;height:100%;background:linear-gradient(90deg,var(--pri2),var(--pri));border-radius:9px}
+.date{border-bottom:1px solid var(--line);padding:9px 0}.date .h{display:flex;justify-content:space-between;font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{background:var(--chip);color:var(--pri)}.tabs button.on{background:var(--pri2);color:#fff}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.kv div{background:var(--bg);border-radius:12px;padding:12px}.kv small{color:var(--mut)}.kv b{display:block;font-size:1.1rem}
+.note{color:var(--mut);font-size:.85rem}
+.empty{color:var(--mut);padding:8px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>💙 Pengelola Keuangan</h1><p>Catat, pantau, dan rencanakan keuanganmu</p></div></header>
+<main class="wrap">
+<div class="grid g3">
+<div class="card stat main"><small>Total Saldo</small><b id="saldo">Rp0</b></div>
+<div class="card stat"><small>Total Pemasukan</small><b class="in" id="masuk">Rp0</b></div>
+<div class="card stat"><small>Total Pengeluaran</small><b class="out" id="keluar">Rp0</b></div>
+</div>
+
+<section class="card"><h2>Tambah Transaksi</h2>
+<form id="f">
+<div><label>Tanggal</label><input type="date" id="tgl" required></div>
+<div><label>Jenis</label><select id="jenis"><option value="masuk">Pemasukan</option><option value="keluar">Pengeluaran</option></select></div>
+<div><label>Kategori</label><select id="kat"></select></div>
+<div><label>Jumlah (Rp)</label><input type="number" id="jml" min="1" required placeholder="50000"></div>
+<div><label>Catatan</label><input id="cat" placeholder="opsional"></div>
+<button>Simpan</button>
+</form></section>
+
+<div class="grid g2" style="margin-top:14px">
+<section class="card" style="margin:0"><h2>Kategori Pengeluaran</h2><div id="katbars"></div></section>
+<section class="card" style="margin:0"><h2>Pengeluaran per Tanggal</h2><div id="perTgl" style="max-height:340px;overflow:auto"></div></section>
+</div>
+
+<section class="card"><h2>Tabel Pemasukan &amp; Pengeluaran</h2>
+<div class="scroll"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Catatan</th><th class="r">Jumlah</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></section>
+
+<section class="card"><h2>Planner Keuangan</h2>
+<div class="tabs" id="tabs"><button data-d="7" class="on">1 Minggu</button><button data-d="30">1 Bulan</button><button data-d="365">1 Tahun</button></div>
+<form id="pf" onsubmit="return false">
+<div><label>Target tabungan per bulan (Rp)</label><input type="number" id="target" min="0" value="0"></div>
+<div><label>Ubah pengeluaran (%)</label><input type="number" id="adj" value="0" step="5"></div>
+</form>
+<div class="kv" id="plan"></div>
+<p class="note" id="pnote"></p>
+</section>
+</main>
+<script>
+const KAT={masuk:["Gaji","Bonus","Usaha","Lainnya"],keluar:["Makanan","Transport","Tagihan","Belanja","Hiburan","Kesehatan","Lainnya"]};
+const $=id=>document.getElementById(id);
+const rp=n=>(n<0?"-":"")+"Rp"+Math.abs(Math.round(n)).toLocaleString("id-ID");
+const today=()=>new Date().toISOString().slice(0,10);
+const dfmt=s=>new Date(s+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let tx=[],cfg={target:0,adj:0},days=7;
+function load(){try{tx=JSON.parse(localStorage.getItem("keu_tx2")||"null")}catch(e){tx=null}
+ try{Object.assign(cfg,JSON.parse(localStorage.getItem("keu_cfg2")||"{}"))}catch(e){}
+ if(!Array.isArray(tx)){tx=[]}if(false){const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.toISOString().slice(0,10)};
+  tx=[{id:1,t:d(12),j:"masuk",k:"Gaji",n:"Gaji bulanan",a:5000000},{id:2,t:d(10),j:"keluar",k:"Tagihan",n:"Listrik & internet",a:450000},{id:3,t:d(8),j:"keluar",k:"Makanan",n:"Belanja dapur",a:300000},{id:4,t:d(5),j:"keluar",k:"Transport",n:"Bensin",a:120000},{id:5,t:d(5),j:"keluar",k:"Makanan",n:"Makan siang",a:60000},{id:6,t:d(2),j:"masuk",k:"Usaha",n:"Jualan online",a:750000},{id:7,t:d(1),j:"keluar",k:"Hiburan",n:"Nonton",a:100000}]}}
+function save(){try{localStorage.setItem("keu_tx2",JSON.stringify(tx));localStorage.setItem("keu_cfg2",JSON.stringify(cfg))}catch(e){}}
+function fillKat(){$("kat").innerHTML=KAT[$("jenis").value].map(k=>`<option>${k}</option>`).join("")}
+function render(){
+ const m=tx.filter(x=>x.j=="masuk").reduce((s,x)=>s+x.a,0),k=tx.filter(x=>x.j=="keluar").reduce((s,x)=>s+x.a,0);
+ $("saldo").textContent=rp(m-k);$("masuk").textContent=rp(m);$("keluar").textContent=rp(k);
+ const sorted=[...tx].sort((a,b)=>b.t.localeCompare(a.t)||b.id-a.id);
+ $("tb").innerHTML=sorted.length?sorted.map(x=>`<tr><td>${dfmt(x.t)}</td><td class="${x.j=="masuk"?"in":"out"}">${x.j=="masuk"?"Pemasukan":"Pengeluaran"}</td><td>${esc(x.k)}</td><td>${esc(x.n||"-")}</td><td class="r ${x.j=="masuk"?"in":"out"}">${x.j=="masuk"?"+":"-"}${rp(x.a)}</td><td><button class="x" data-id="${x.id}" title="Hapus">✕</button></td></tr>`).join(""):`<tr><td colspan="6" class="empty">Belum ada transaksi.</td></tr>`;
+ const ex=tx.filter(x=>x.j=="keluar"),byK={};ex.forEach(x=>byK[x.k]=(byK[x.k]||0)+x.a);
+ const ks=Object.entries(byK).sort((a,b)=>b[1]-a[1]);
+ $("katbars").innerHTML=ks.length?ks.map(([n,v])=>`<div class="bar"><div class="t"><span>${esc(n)}</span><span>${rp(v)} · ${Math.round(v/k*100)}%</span></div><div class="b"><i style="width:${v/k*100}%"></i></div></div>`).join(""):`<div class="empty">Belum ada pengeluaran.</div>`;
+ const byD={};ex.forEach(x=>{(byD[x.t]=byD[x.t]||{}).tot=((byD[x.t]||{}).tot||0)+x.a;byD[x.t][x.k]=(byD[x.t][x.k]||0)+x.a});
+ $("perTgl").innerHTML=Object.keys(byD).sort().reverse().map(t=>`<div class="date"><div class="h"><span>${dfmt(t)}</span><span class="out">${rp(byD[t].tot)}</span></div>${Object.entries(byD[t]).filter(e=>e[0]!="tot").map(([n,v])=>`<span class="chip">${esc(n)}: ${rp(v)}</span>`).join("")}</div>`).join("")||`<div class="empty">Belum ada pengeluaran.</div>`;
+ plan(m,k);
+}
+function plan(m,k){
+ const ds=tx.map(x=>new Date(x.t+"T00:00:00").getTime());
+ const span=ds.length?Math.max(1,Math.round((Math.max(...ds)-Math.min(...ds))/864e5)+1):1;
+ const adj=1+(+cfg.adj||0)/100,dIn=m/span,dOut=k/span*adj;
+ const pi=dIn*days,po=dOut*days,net=pi-po,saldo=m-k+net;
+ const tgt=(+cfg.target||0)*days/30,nm={7:"1 minggu",30:"1 bulan",365:"1 tahun"}[days];
+ const ok=net>=tgt;
+ $("plan").innerHTML=[["Proyeksi pemasukan",rp(pi)],["Proyeksi pengeluaran",rp(po)],["Perkiraan tabungan",`<span class="${net>=0?"in":"out"}">${rp(net)}</span>`],["Target tabungan",rp(tgt)],["Saldo akhir periode",rp(saldo)],["Batas belanja harian",rp(Math.max(0,(dIn-(+cfg.target||0)/30)))]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join("");
+ $("pnote").textContent=`Proyeksi ${nm} ke depan dihitung dari rata-rata ${span} hari data transaksimu. `+(ok?"Target tabungan tercapai 🎉":`Kurang ${rp(tgt-net)} dari target. Coba kurangi pengeluaran atau tambah pemasukan.`);
+}
+$("jenis").onchange=fillKat;
+$("f").onsubmit=e=>{e.preventDefault();tx.push({id:Date.now(),t:$("tgl").value,j:$("jenis").value,k:$("kat").value,n:$("cat").value.trim(),a:+$("jml").value});$("jml").value="";$("cat").value="";save();render()};
+$("tb").onclick=e=>{const id=e.target.dataset.id;if(id){tx=tx.filter(x=>x.id!=id);save();render()}};
+$("tabs").onclick=e=>{if(!e.target.dataset.d)return;days=+e.target.dataset.d;[...$("tabs").children].forEach(b=>b.classList.toggle("on",b==e.target));render()};
+$("target").oninput=e=>{cfg.target=+e.target.value;save();render()};
+$("adj").oninput=e=>{cfg.adj=+e.target.value;save();render()};
+load();$("tgl").value=today();$("target").value=cfg.target;$("adj").value=cfg.adj;fillKat();render();
+</script>
+</body>
+</html>
